@@ -77,7 +77,7 @@ All spender reputations are `unknown` in v0. These simple triage rules follow th
 
 ```sh
 python -m unittest test_eth_guard -q
-python -m pip install pytest
+python -m pip install -r requirements.txt pytest
 python -m pytest -q
 ```
 
@@ -113,8 +113,9 @@ in what they accept (verified October 2026; endpoints change without notice — 
 probe before trusting):
 
 - **`https://rpc.mevblocker.io`** — accepts `eth_getLogs` with topic filters and no
-  `address`, and large ranges (50,000+ blocks tested). Worked for both Ethereum
-  mainnet and Base in our scans.
+  `address`, and large ranges (50,000+ blocks tested). The provider documents
+  this exact URL for Ethereum mainnet (chain ID 1). Use a separate Base endpoint
+  with `--chain-id 8453`.
 - **publicnode family** (`*-rpc.publicnode.com`) — requires an `address` in every
   `eth_getLogs` (rejects topics-only queries) and caps results at 20,000 per call.
   High-traffic tokens (USDC on Base) exceed that cap within a few hundred blocks.
@@ -123,8 +124,8 @@ probe before trusting):
 - **ankr** — requires an API key.
 
 Practical rule: chunk log scans well below any provider's stated limit, sleep briefly
-between calls (rate limits masquerade as range errors), and prefer topic-filtered
-queries over address-less scans. From v0.1.2, provider rejection reasons are surfaced
+between calls (rate limits masquerade as range errors), and check that the provider accepts the tool's topic filters without a contract
+address. From v0.1.2, provider rejection reasons are surfaced
 in the error (with URLs and credentials stripped) so failures are self-diagnosing.
 
 ## Protocol references and next steps
